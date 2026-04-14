@@ -6,11 +6,11 @@ class Predator {
         this.group = new THREE.Group();
         this.position = new THREE.Vector3(0, 0, 20);
 
-        // Movement — Aggressive scaling (BUFFED)
-        this.speed = 13;
-        this.baseSpeed = 13;
-        this.maxSpeed = 30;
-        this.acceleration = 0.6; // Much faster increase
+        // Movement
+        this.speed = 11.5;
+        this.baseSpeed = 11.5;
+        this.maxSpeed = 35;
+        this.acceleration = 0.13; // Continuous increase scaling with time
 
         // AI
         this.mode = 'greedy'; // 'greedy' or 'intercept'
@@ -178,10 +178,10 @@ class Predator {
         this.timeAlive += dt;
         this.animTime += dt;
 
-        // Increase speed over time
+        // Increase speed over time continuously, slightly faster than player's speed increase
         this.speed = Math.min(
             this.maxSpeed,
-            this.baseSpeed + Math.floor(this.timeAlive / 30) * this.acceleration * 10
+            this.baseSpeed + this.timeAlive * this.acceleration
         );
 
         // Increase aggression
@@ -194,7 +194,7 @@ class Predator {
         );
 
         // Chase intensity (0-1)
-        this.chaseIntensity = Utils.clamp(1 - (this.distToPlayer - 4) / 25, 0, 1);
+        this.chaseIntensity = Utils.clamp(1 - (this.distToPlayer - 4) / 35, 0, 1);
 
         // --- NEW AUDIO TRIGGERS ---
         const pan = (this.position.x - playerPos.x) / 10;
@@ -265,9 +265,9 @@ class Predator {
         this.position.x = Utils.clamp(this.position.x, -5, 5);
 
         // Maintain minimum chase distance (don't fall too far behind)
-        const maxDist = 20 - this.aggression * 8;
+        const maxDist = 35 - this.aggression * 10;
         if (this.distToPlayer > maxDist) {
-            const catchUpSpeed = this.speed * 2.0;
+            const catchUpSpeed = this.speed * 1.5;
             const dx = playerPos.x - this.position.x;
             const dz = playerPos.z - this.position.z;
             const dist = Math.sqrt(dx * dx + dz * dz);

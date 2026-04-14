@@ -154,8 +154,8 @@ class SavageRun {
         // Setup player
         this.player.reset(new THREE.Vector3(0, 0, 0));
 
-        // Setup predator (starts close behind for immediate tension)
-        this.predator.reset(new THREE.Vector3(0, 0, 10));
+        // Setup predator (starts further behind for balanced tension)
+        this.predator.reset(new THREE.Vector3(0, 0, 30));
 
         // Generate initial world chunks and obstacles
         this.world.update(0);
@@ -260,15 +260,6 @@ class SavageRun {
             this.player.applySpeedBoost(true);
         }
 
-        // Check for rope swing grab
-        if (this.player.isJumping && !this.player.isSwinging) {
-            const swingAnchor = this.obstacles.checkSwing(playerPos.x, playerPos.y, playerPos.z);
-            if (swingAnchor) {
-                this.player.startSwing(swingAnchor);
-                AudioManager.playSlide(); // Use slide sound for rope grab
-            }
-        }
-
         this.player.update(dt);
 
         // Record lane changes for predator adaptation
@@ -278,6 +269,15 @@ class SavageRun {
         }
 
         const playerPos = this.player.getWorldPosition();
+
+        // Check for rope swing grab
+        if (!this.player.isGrounded && !this.player.isSwinging) {
+            const swingAnchor = this.obstacles.checkSwing(playerPos.x, playerPos.y, playerPos.z);
+            if (swingAnchor) {
+                this.player.startSwing(swingAnchor);
+                AudioManager.playSlide(); // Use slide sound for rope grab
+            }
+        }
 
         // === HANDLE POWER-UP USE ===
         if (Input.isUsePowerup()) {
@@ -347,7 +347,7 @@ class SavageRun {
 
         // === GAP / PIT FALL CHECK ===
         // If player is on ground but in a gap Z-range, they fall
-        if (!this.player.isJumping) {
+        if (this.player.isGrounded) {
             if (activeChunk && activeChunk.userData.hasGap && activeChunk.userData.gapZRange) {
                 const [zStart, zEnd] = activeChunk.userData.gapZRange;
                 if (playerPos.z < zStart && playerPos.z > zEnd) {
